@@ -96,7 +96,7 @@ class MultiOpzsTest : DesktopMainDispatcherFunSpec({
             reopened.map { it.count.value } shouldBe listOf(3000L, 6000L)
             (reopened.first().syncId != actual.syncId) shouldBe true
             runOnUiThread { secondTab.destroy() }
-            repository.delete(planId)
+            f.db.productPlanDao.deletePlansByIds(setOf(planId))
             f.db.pfDao.getPf(transactionId)?.count shouldBe 1000L
         }
     }
@@ -178,7 +178,7 @@ class MultiOpzsTest : DesktopMainDispatcherFunSpec({
             printed shouldBe listOf(listOf(667L, 666L, 669L), listOf(333L, 333L, 335L))
 
             val draft = f.service.loadPlan(planId).single()
-            repository.delete(planId)
+            f.db.productPlanDao.deletePlansByIds(setOf(planId))
             val operationId = f.service.create(draft, productionTime)
             val withdrawals = f.db.ingredientDao.getByTransactionId(operationId).groupBy { it.productId }
                 .mapValues { (_, ingredients) -> ingredients.sumOf { it.count } }

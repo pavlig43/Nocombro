@@ -16,7 +16,15 @@ plugins {
 
 kotlin{
     jvm("desktop")
+    sourceSets.named("desktopTest") {
+        dependencies {
+            implementation(libs.junit)
+            implementation(libs.kotlinx.coroutines.test)
+        }
+    }
     desktopDependencies {
+        implementation(libs.kotlinx.serialization.json)
+        implementation(libs.kotlinx.coroutines.swing)
         implementation(libs.filekit.dialogs.compose)
         implementation(libs.koin.core)
         implementation(libs.decompose)
@@ -31,6 +39,8 @@ kotlin{
     }
 }
 
+val desktopVersion = providers.gradleProperty("nocombroVersion").orElse(libs.versions.versionName).get()
+
 extensions.getByType<ComposeExtension>().extensions.configure<DesktopExtension> {
     application {
         this.mainClass = "ru.pavlig43.nocombro.MainKt"
@@ -43,8 +53,10 @@ extensions.getByType<ComposeExtension>().extensions.configure<DesktopExtension> 
             targetFormats(TargetFormat.Msi)
             includeAllModules = true
             this.packageName = "ru.pavlig43.nocombro"
-            this.packageVersion = libs.versions.versionName.get()
+            this.packageVersion = desktopVersion
             windows {
+                // Original jpackage MSI (1.0.0). Keep the same product family across JDKs.
+                upgradeUuid = "c8ea3847-0e9e-3d55-9721-9ae079bc6213"
                 shortcut = true
                 menu = true
                 menuGroup = "Nocombro"

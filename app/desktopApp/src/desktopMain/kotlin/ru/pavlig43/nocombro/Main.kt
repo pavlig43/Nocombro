@@ -3,7 +3,12 @@ package ru.pavlig43.nocombro
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
@@ -20,9 +25,14 @@ import com.arkivanov.decompose.extensions.compose.lifecycle.LifecycleController
 import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import io.github.vinceglb.filekit.FileKit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.koin.java.KoinJavaComponent.getKoin
 import ru.pavlig43.coreui.KeyEventHandler
+import ru.pavlig43.nocombro.update.DesktopUpdater
+import ru.pavlig43.nocombro.update.packagedUpdater
 import ru.pavlig43.rootnocombro.api.RootDependencies
 import ru.pavlig43.rootnocombro.api.runMirrorStartupMaintenance
 import ru.pavlig43.rootnocombro.api.component.RootNocombroComponent
@@ -109,9 +119,14 @@ fun main() {
                 windowState = windowState,
                 windowInfo = LocalWindowInfo.current,
             )
-            App(rootNocombroComponent)
-
-
+            val updater by produceState<DesktopUpdater?>(null) {
+                value = withContext(Dispatchers.IO) { runCatching { packagedUpdater() }.getOrNull() }
+            }
+            val scope = rememberCoroutineScope()
+            LaunchedEffect(updater) { updater?.watch() }
+            App(rootNocombroComponent, updater?.status?.collectAsState()?.value) {
+                scope.launch { updater?.update(::exitApplication) }
+            }
         }
     }
 }

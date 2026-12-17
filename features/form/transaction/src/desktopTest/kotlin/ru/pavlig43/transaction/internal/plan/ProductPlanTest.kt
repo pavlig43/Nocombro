@@ -192,7 +192,7 @@ class ProductPlanTest : FunSpec({
                 ("Ингредиент №99" in text) shouldBe true
                 ("Конец длинной строки" in text.replace(Regex("""\s+"""), " ")) shouldBe true
                 (pages.first().contains("Кардамон") && pages.first().contains("40400828")) shouldBe true
-                Regex("""\bПродолжение\b""").findAll(text).count() shouldBe 400
+                Regex("""(?U)\bПродолжение\b""").findAll(text).count() shouldBe 400
                 Regex("""\b0,012\b""").findAll(text).count() shouldBe 1
                 Regex("""\b0,009\b""").findAll(text).count() shouldBe 1
             }
@@ -239,7 +239,8 @@ class ProductPlanTest : FunSpec({
     test("six batches retain numbering and printed weights sum to each printed mass") {
         val recipe = pdfRecipe("Альфа" to 333, "Бета" to 333, "Гамма" to 334)
         val splitCases = listOf(
-            Triple(7_003L, 1_201L, listOf(4, 2)),
+            Triple(6_000L, 1_000L, listOf(4, 2)),
+            Triple(7_003L, 1_201L, listOf(3, 3)),
             Triple(Long.MAX_VALUE, 1_600_000_000_000_000_000L, listOf(1, 1, 1, 1, 1, 1)),
         )
         val createdAt = LocalDateTime(2026, 11, 22, 9, 8, 7)

@@ -67,6 +67,8 @@ class MirrorSyncTableTest : DesktopMainDispatcherFunSpec({
                 "money_account",
                 "money_movement",
                 "file",
+                "production_plan",
+                "production_plan_row",
             )
     }
 
