@@ -45,18 +45,34 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             Copy-Item -LiteralPath "$dir/ru.pavlig43.nocombro-$version.msi" -Destination "Nocombro-$version.msi"
           }
-      - name: Проверить переход с MSI 1.0.0
-        run: ./tools/test-msi-upgrade.ps1 -Version '${{ steps.version.outputs.version }}'
       - uses: actions/upload-artifact@v4
         with:
           name: windows-msi
-          path: Nocombro-${{ steps.version.outputs.version }}.msi
+          path: |
+            Nocombro-1.0.0.msi
+            Nocombro-${{ steps.version.outputs.version }}.msi
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
 
-  publish:
+  # Desktop tests can create %APPDATA%\Nocombro. Install on a fresh machine.
+  upgrade:
     needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-msi
+      - name: Проверить переход с MSI 1.0.0
+        run: ./tools/test-msi-upgrade.ps1 -Version '${{ needs.build.outputs.version }}'
+
+  publish:
+    needs: [build, upgrade]
     runs-on: windows-latest
     timeout-minutes: 15
     permissions:

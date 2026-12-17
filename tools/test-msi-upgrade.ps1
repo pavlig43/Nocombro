@@ -33,9 +33,9 @@ function Install-NocombroMsi([string]$Number) {
     }
 }
 
-if ((Test-Path -LiteralPath $app) -or (Test-Path -LiteralPath $data) -or (Get-NocombroInstallation)) {
-    throw 'Runner already contains Nocombro'
-}
+if (Test-Path -LiteralPath $app) { throw "Launcher already exists at $app" }
+if (Test-Path -LiteralPath $data) { throw "Data folder already exists at $data" }
+if (Get-NocombroInstallation) { throw 'Runner already has a registered Nocombro installation' }
 Install-NocombroMsi '1.0.0'
 New-Item -ItemType Directory -Path $data | Out-Null
 foreach ($file in $files) {
